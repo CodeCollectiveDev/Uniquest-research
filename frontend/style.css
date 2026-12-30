@@ -22,6 +22,9 @@ button{cursor:pointer;text-align:left}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px}.row button{text-align:center}
+.password-field{position:relative}
+.password-field input{padding-right:56px}
+.password-toggle{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:42px;min-height:40px;padding:4px;border:0;background:transparent;color:var(--navy);font-size:20px;text-align:center}
 .scale-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .scale-options .option{padding:10px 4px;text-align:center}
 .scale-options .option[aria-pressed=true]::after{content:none}

@@ -4,10 +4,23 @@ const COLS = ['created_at','q1','q1_other','q2','q3','q3_other','q4','q5','q6','
 
 function login(msg = '') {
   const pw = el('input', { type: 'password', placeholder: 'Admin password', ariaLabel: 'Admin password' });
+  const toggle = el('button', {
+    className: 'password-toggle', type: 'button', textContent: '👁',
+    title: 'Show password', ariaLabel: 'Show password', 'aria-pressed': 'false',
+    onclick: () => {
+      const visible = pw.type === 'password';
+      pw.type = visible ? 'text' : 'password';
+      toggle.title = toggle.ariaLabel = visible ? 'Hide password' : 'Show password';
+      toggle.setAttribute('aria-pressed', visible);
+      pw.focus();
+    }
+  });
   const go = () => load(pw.value);
   pw.onkeydown = e => e.key === 'Enter' && go();
   app.replaceChildren(el('header', {}, el('img', { src: 'uniquest-logo.png', alt: '', width: 48, height: 48 }), el('h1', { textContent: 'UniQuest research' }),
-    el('img', { src: 'cc-logo.png', alt: 'Code Collective', width: 40, height: 40 })), pw, el('button', { className: 'primary', textContent: 'Log in', onclick: go }), el('p', { textContent: msg }));
+    el('img', { src: 'cc-logo.png', alt: 'Code Collective', width: 40, height: 40 })),
+    el('div', { className: 'password-field' }, pw, toggle),
+    el('button', { className: 'primary', textContent: 'Log in', onclick: go }), el('p', { textContent: msg }));
 }
 
 async function load(pw) {
