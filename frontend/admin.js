@@ -32,10 +32,37 @@ async function load(pw) {
     if (!res.ok) throw new Error();
     ({ data } = await res.json());
   } catch { return login('Could not reach the server. Wait a minute and try again.'); }
-  const charts = QUESTIONS.flatMap(q => [el('h2', { textContent: q.t }), ...q.o.map(o => {
-    const n = data.filter(r => q.multi ? (r[q.k] || '').split(', ').includes(o) : r[q.k] === o).length;
-    return el('div', {}, `${o}: ${n}`, el('meter', { max: data.length || 1, value: n }));
-  })]);
+  const colors = ['#1E3A5F', '#F5A623', '#21864B', '#D95D39', '#607D8B'];
+  const charts = QUESTIONS.map(q => {
+    const counts = q.o.map(option => data.filter(response =>
+      q.multi ? (response[q.k] || '').split(', ').includes(option) : response[q.k] === option).length);
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    let position = 0;
+    const slices = counts.map((count, index) => {
+      const start = position;
+      position += total ? count / total * 100 : 0;
+      return `${colors[index % colors.length]} ${start}% ${position}%`;
+    });
+    const pie = el('div', {
+      className: `pie-chart${total ? '' : ' pie-empty'}`,
+      role: 'img'
+    });
+    pie.setAttribute('aria-label', `${q.t}: ${total ? q.o.map((option, index) => `${option}, ${counts[index]} (${Math.round(counts[index] / total * 100)} percent)`).join('; ') : 'no responses'}`);
+    if (total) pie.style.background = `conic-gradient(${slices.join(',')})`;
+    const legend = el('ul', { className: 'chart-legend' }, ...q.o.map((option, index) => {
+      const count = counts[index], percent = total ? Math.round(count / total * 100) : 0;
+      const swatch = el('span', { className: 'chart-swatch' });
+      swatch.style.backgroundColor = colors[index % colors.length];
+      return el('li', { className: 'chart-legend-item' },
+        el('div', { className: 'legend-label' }, swatch,
+          el('span', { textContent: option }), el('strong', { textContent: `${count} · ${percent}%` })),
+        el('meter', { max: total || 1, value: count, 'aria-label': `${option}: ${count} responses` }));
+    }));
+    return el('section', { className: 'answer-chart' },
+      el('h2', { textContent: q.t }),
+      el('div', { className: 'chart-content' }, pie, legend),
+      el('small', { textContent: total ? `Percentages show share of ${q.multi ? 'selections' : 'answers'} (${total} total)` : 'No responses yet' }));
+  });
   const row = (tag, cells) => el('tr', {}, ...cells.map(c => el(tag, { textContent: c ?? '' })));
   app.replaceChildren(el('h1', { textContent: `${data.length} responses, ${data.filter(r => r.waitlist).length} on the waitlist` }),
     el('div', { className: 'row' }, el('button', { textContent: 'Refresh', onclick: () => load(pw) }), el('button', { className: 'primary', textContent: 'Export CSV', onclick: () => csv(data) })),
