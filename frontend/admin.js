@@ -16,7 +16,7 @@ function login(msg = '') {
     }
   });
   const go = () => load(pw.value);
-  pw.onkeydown = e => e.key === 'Enter' && go();
+  pw.onkeydown = e => { if (e.key === 'Enter') go(); };
   app.replaceChildren(el('header', {}, el('img', { src: 'uniquest-logo.png', alt: '', width: 48, height: 48 }), el('h1', { textContent: 'UniQuest research' }),
     el('img', { src: 'cc-logo.png', alt: 'Code Collective', width: 40, height: 40 })),
     el('div', { className: 'password-field' }, pw, toggle),
